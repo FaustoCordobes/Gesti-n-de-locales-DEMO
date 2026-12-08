@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestión de locales · Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ee;--card:#fff;--ink:#1c2321;--mut:#68736f;--line:#d9dfdb;--m:#b3245f;--u:#1f4f8f;--ok:#2e7d4f;--gold:#e8a317}
+@media(prefers-color-scheme:dark){:root{--bg:#131817;--card:#1d2422;--ink:#eaf0ed;--mut:#98a5a0;--line:#2f3936;--m:#ec6aa0;--u:#6fa3e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.m{color:var(--mut)}small{color:var(--mut)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:3px solid var(--bc,var(--ink))}
+header b{font-family:'Bricolage Grotesque',sans-serif;font-size:18px}
+.out{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 12px;cursor:pointer}
+nav{display:flex;gap:4px;padding:10px 20px 0;overflow-x:auto}
+nav button{border:0;background:none;padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;color:var(--mut);font-weight:500;white-space:nowrap}
+nav button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--bc,var(--ink))}
+main{background:var(--card);margin:0 20px 20px;padding:20px;border-radius:0 12px 12px 12px;min-height:60vh}
+.login{max-width:480px;margin:6vh auto;padding:0 16px}
+.login h1{font-size:34px;font-weight:800}
+.login h3{margin:22px 0 8px}
+.who{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:6px 0;padding:12px 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;text-align:left}
+.who:hover{border-color:var(--ink)}.who span{color:var(--mut);font-size:13px}
+.who.own{background:var(--ink);color:var(--bg)}.who.own span{color:inherit;opacity:.75}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:800 24px 'Bricolage Grotesque',sans-serif}
+.chart{display:flex;gap:6px;align-items:flex-end;height:190px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.col{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars{flex:1;display:flex;align-items:flex-end;gap:2px;justify-content:center}
+.bars i{flex:1;max-width:22px;border-radius:3px 3px 0 0;min-height:2px}
+.col small{font-size:11px;white-space:nowrap;overflow:hidden}
+.col em{font-style:normal;font-size:11px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:8px 0 18px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:500;font-size:13px}td.r,th.r{text-align:right}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px}
+.prod:hover:not(:disabled){border-color:var(--ink)}.prod:disabled{opacity:.45;cursor:not-allowed}
+.prod .e{font-size:30px}.prod b{font-size:14px}
+.pos{display:grid;grid-template-columns:1fr 300px;gap:18px}
+@media(max-width:820px){.pos{grid-template-columns:1fr}main{margin:0 10px 10px;padding:14px}header,nav{padding-left:10px;padding-right:10px}}
+.cart{border:1px solid var(--line);border-radius:12px;padding:14px;align-self:start;position:sticky;top:10px}
+.cart .ln{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0}
+.q button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:none;cursor:pointer}
+.pri{background:var(--bc,var(--ink));color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+.pri:disabled{opacity:.4}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+input[type=number]{width:110px}
+.form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding:12px;border:1px dashed var(--line);border-radius:10px;margin-bottom:16px}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.qm{width:25px;height:25px;border-radius:50%;border:2px solid #b88a00;background:#ffd21f;color:#1c2321;font:800 14px/1 Figtree,sans-serif;cursor:pointer;vertical-align:middle;margin-left:8px;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.qm:hover{background:#ffe066;transform:scale(1.1)}
+.help{background:var(--bg);border-left:4px solid #ffd21f;border-radius:6px;padding:10px 14px;margin:8px 0 14px;font-size:14px;max-width:70ch;font-weight:400;font-family:Figtree,system-ui,sans-serif;letter-spacing:0}
+.help[hidden]{display:none}
+.pri.alt{background:#1d6f42}
+#rep{display:none}
+@page{margin:14mm}
+@media print{body{background:#fff}#app,#toast{display:none!important}#rep{display:block;color:#000;font-family:Figtree,Arial,sans-serif}#rep h1{font-size:22px}#rep h3{margin:18px 0 4px}#rep table{width:100%;border-collapse:collapse;font-size:12px}#rep th,#rep td{border-bottom:1px solid #999;padding:5px 4px;color:#000}#rep .r{text-align:right}#rep tfoot td{font-weight:700;border-top:2px solid #000}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style></head><body>
+<div id="app"></div><div id="toast"></div><div id="rep"></div>
+<script>
+const LOC={m:{n:'Mandala',s:'Ropa y objetos hindúes',c:'var(--m)'},u:{n:'Urbano',s:'Ropa en general',c:'var(--u)'}};
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const EMP=[{id:1,n:'Lucía Fernández',l:'m',base:620000},{id:2,n:'Tomás Aguirre',l:'m',base:580000},{id:3,n:'Camila Rojas',l:'u',base:600000},{id:4,n:'Martín Sosa',l:'u',base:570000}];
+let P=[['m','🥻','Kurta de algodón',38500,6],['m','👖','Pantalón harem',29900,9],['m','🕯️','Incienso Nag Champa x20',4200,40],['m','🪷','Tapiz mandala',45000,5],['m','🐘','Estatua Ganesha',32000,4],['m','📿','Collar mala',18500,12],['m','🧣','Pareo estampado',24000,10],['m','🌿','Aceite de sándalo',9800,15],
+['u','👖','Jean mom',58000,14],['u','👕','Remera básica',14500,30],['u','🧥','Campera de abrigo',89000,6],['u','🧶','Buzo oversize',46000,11],['u','👔','Camisa de lino',39000,8],['u','👗','Vestido midi',52000,7],['u','👟','Zapatillas urbanas',98000,9],['u','🧢','Gorra',12500,20]].map((a,i)=>({id:i+1,l:a[0],e:a[1],n:a[2],p:a[3],s:a[4]}));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const money=n=>'$ '+Math.round(n).toLocaleString('es-AR');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const HELP={
+login:'Cada persona entra con su perfil. El dueño ve todo el negocio; cada empleado solo ve y usa lo de su local. En la versión real, cada uno entraría con su usuario y contraseña.',
+scope:'Elegí qué querés mirar: los dos locales juntos o cada uno por separado. Todos los números de esta pantalla se ajustan a tu elección.',
+kpi:'Resumen rápido de lo facturado: hoy, en los últimos 7 días y en el mes en curso.',
+graf:'Muestra cómo fue la facturación. Diario: últimos 14 días. Semanal: últimas 8 semanas. Mensual: últimos 4 meses. Pasá el mouse o el dedo por una barra para ver el monto exacto.',
+emp:'Cuántas ventas hizo cada empleado y cuánto sumaron en el período que elegiste arriba (hoy, 7 días o mes).',
+catu:'Lista de productos de cada local. Acá cambiás los precios: escribí el nuevo valor y se guarda solo. Los empleados no pueden modificarlos.',
+anot:'Sirve para sumar facturación que no se cargó desde el mostrador, por ejemplo ventas por WhatsApp o del fin de semana. Elegí local, fecha y monto, y queda sumada a los totales del Resumen.',
+mov:'Los últimos movimientos de los dos locales: tanto las ventas que cargan los empleados como lo que anotás vos. Se ve quién lo cargó.',
+sueldos:'Cuánto corresponde pagar a cada empleado este mes, cuánto ya se le pagó y cuánto falta.',
+pago:'Registrá cada pago que hacés: sueldo completo, adelanto o extras. Se descuenta de lo pendiente del mes.',
+hist:'Los últimos pagos registrados.',
+catv:'Los productos de tu local. Tocá uno para agregarlo a la venta. Si no queda stock, aparece deshabilitado.',
+venta:'Acá se arma la compra del cliente. Con + y − cambiás las cantidades, elegís el medio de pago y tocás Cobrar. La venta queda a tu nombre y el stock baja solo.',
+nuevo:'Para dar de alta un producto que todavía no está en el sistema: nombre, precio y cuántas unidades tenés.',
+stock:'Controlá cuánto hay de cada producto. Cuando llega mercadería, sumá unidades con +1 o +5. Los precios los cambia solo el dueño.',
+anotp:'Para registrar lo que un cliente encarga: quién es, qué pidió (producto, talle, color) y cuánto dejó de seña. En la lista, tocá el estado para avanzarlo: Pendiente, Listo para retirar, Entregado.',
+mis:'Resumen de tus propias ventas del día. No incluye las de tus compañeros ni la facturación total del local.'};
+HELP.catm=HELP.catu;
+HELP.expf='Genera un reporte de la facturación para guardar o entregar. Elegí el período y el local. Imprimir / PDF abre la ventana de impresión: ahí elegí "Guardar como PDF" si querés un archivo. Descargar Excel baja una planilla que abre con Excel o Google Sheets.';
+HELP.exps='Genera el reporte de sueldos del mes con lo que corresponde, lo pagado, lo pendiente y los pagos registrados. Imprimir / PDF abre la ventana de impresión (elegí "Guardar como PDF" para obtener un archivo). Descargar Excel baja una planilla.';
+const hq=k=>`<button class="qm" aria-label="Ayuda" title="¿Qué es esto?" onclick="hp('${k}')">?</button>`;
+const hb=k=>`<div class="help" id="h-${k}" hidden>${HELP[k]}</div>`;
+const hp=k=>{const e=$('#h-'+k);e.hidden=!e.hidden};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let SID=1000;const S=[];
+for(let i=0;i<125;i++)for(const l of['m','u']){const es=EMP.filter(e=>e.l==l);for(let k=0,n=2+Math.floor(rnd()*4);k<n;k++)S.push({id:SID++,l,e:es[Math.floor(rnd()*2)].id,d:day(i),t:Math.round((8000+rnd()*(l=='m'?70000:90000))/100)*100,c:'Venta · '+['Efectivo','Débito','Transferencia'][Math.floor(rnd()*3)]})}
+let PAY=[{id:1,e:1,d:day(0),m:300000,n:'Adelanto'},{id:2,e:3,d:day(0),m:600000,n:'Sueldo completo'}];
+let O=[{id:1,l:'m',c:'Marina G.',d:'2 kurtas talle M + incienso x5',sena:20000,st:0},{id:2,l:'u',c:'Esteban P.',d:'Campera negra talle L',sena:30000,st:1}];
+let U=null,tab='',scope='all',per='d',cart=[];
+const mk=()=>day(0).slice(0,7);
+const tot=(f,L)=>S.filter(x=>L.includes(x.l)&&f(x)).reduce((a,x)=>a+x.t,0);
+const isH=x=>x.d==day(0),isS=x=>x.d>=day(6),isM=x=>x.d.slice(0,7)==mk();
+const ename=id=>(EMP.find(x=>x.id==id)||{n:'Dueño'}).n;
+function flash(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+const TABS={own:[['res','Resumen'],['cat','Catálogo y precios'],['fac','Facturación'],['sue','Sueldos']],emp:[['ven','Vender'],['pro','Productos'],['ped','Pedidos'],['mis','Mis ventas de hoy']]};
+function R(){
+ const a=$('#app');
+ if(!U){a.style.removeProperty('--bc');a.innerHTML=`<div class="login"><h1>Gestión de locales</h1><p class="m">Versión de prueba. Elegí con qué perfil querés entrar. ${hq('login')}</p>${hb('login')}
+ <button class="who own" onclick="go('own')"><b>👑 Dueño</b><span>Ve los 2 locales, la facturación y los sueldos</span></button>
+ ${['m','u'].map(l=>`<h3 style="color:${LOC[l].c}">${LOC[l].n} <small>${LOC[l].s}</small></h3>`+EMP.filter(e=>e.l==l).map(e=>`<button class="who" onclick="go('emp',${e.id})"><b>🧑 ${e.n}</b><span>Empleado de ${LOC[l].n}. Solo ve su local</span></button>`).join('')).join('')}</div>`;return}
+ const own=U.role=='own',bc=own?'var(--ink)':LOC[U.e.l].c;
+ a.style.setProperty('--bc',bc);
+ a.innerHTML=`<header><div><b>${own?'Panel del dueño':LOC[U.e.l].n}</b> <small>${own?'Mandala + Urbano':LOC[U.e.l].s+' · '+U.e.n}</small></div><button class="out" onclick="U=null;cart=[];R()">Salir</button></header>
+ <nav>${TABS[U.role].map(([k,n])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';R()">${n}</button>`).join('')}</nav><main>${V[tab]()}</main>`;
+}
+function go(r,id){U={role:r,e:id?EMP.find(x=>x.id==id):null};tab=r=='own'?'res':'ven';cart=[];R()}
+const chips=(arr,cur,fn)=>`<div class="row">${arr.map(([k,n])=>`<button class="chip ${cur==k?'on':''}" onclick="${fn}='${k}';R()">${n}</button>`).join('')}</div>`;
+const locSel=id=>`<select id="${id}">${['m','u'].map(l=>`<option value="${l}">${LOC[l].n}</option>`).join('')}</select>`;
+const V={
+res(){
+ const L=scope=='all'?['m','u']:[scope],B=[];
+ if(per=='d')for(let i=13;i>=0;i--){const d=day(i);B.push([d.slice(8)+'/'+d.slice(5,7),x=>x.d==d])}
+ else if(per=='s')for(let i=7;i>=0;i--){const a=day(7*i+6),b=day(7*i);B.push(['Sem '+a.slice(8)+'/'+a.slice(5,7),x=>x.d>=a&&x.d<=b])}
+ else for(let i=3;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=iso(d).slice(0,7);B.push([MES[d.getMonth()],x=>x.d.slice(0,7)==k])}
+ const vals=B.map(([n,f])=>L.map(l=>tot(f,[l]))),mx=Math.max(1,...vals.flat());
+ const f=per=='d'?isH:per=='s'?isS:isM;
+ return `<p style="margin:0 0 8px"><b>Qué querés ver</b>${hq('scope')}</p>${hb('scope')}${chips([['all','Los 2 locales'],['m','Mandala'],['u','Urbano']],scope,'scope')}
+ <p style="margin:0 0 8px"><b>Cuánto facturaste</b>${hq('kpi')}</p>${hb('kpi')}<div class="kpis"><div class="kpi"><small>Hoy</small><b>${money(tot(isH,L))}</b></div><div class="kpi"><small>Últimos 7 días</small><b>${money(tot(isS,L))}</b></div><div class="kpi"><small>Este mes</small><b>${money(tot(isM,L))}</b></div></div>
+ <h3>Facturación ${per=='d'?'diaria':per=='s'?'semanal':'mensual'} ${hq('graf')}</h3>${hb('graf')}${chips([['d','Diario'],['s','Semanal'],['m','Mensual']],per,'per')}
+ <div class="chart">${B.map(([n],i)=>`<div class="col"><em>${Math.round(vals[i].reduce((a,b)=>a+b,0)/1000)}k</em><div class="bars">${L.map((l,j)=>`<i style="height:${vals[i][j]/mx*88}%;background:${LOC[l].c}" title="${LOC[l].n}: ${money(vals[i][j])}"></i>`).join('')}</div><small>${n}</small></div>`).join('')}</div>
+ <small>Valores en miles de pesos. ${L.length>1?'<span style="color:var(--m)">■</span> Mandala <span style="color:var(--u)">■</span> Urbano':''}</small>
+ <h3 style="margin-top:20px">Ventas por empleado (${per=='d'?'hoy':per=='s'?'7 días':'mes'}) ${hq('emp')}</h3>${hb('emp')}
+ <table><tr><th>Empleado</th><th>Local</th><th class="r">Ventas</th><th class="r">Total</th></tr>${EMP.filter(e=>L.includes(e.l)).map(e=>{const v=S.filter(x=>x.e==e.id&&f(x));return `<tr><td>${e.n}</td><td><span class="tag" style="background:${LOC[e.l].c}">${LOC[e.l].n}</span></td><td class="r">${v.length}</td><td class="r">${money(v.reduce((a,x)=>a+x.t,0))}</td></tr>`}).join('')}</table>`},
+cat(){return ['m','u'].map(l=>`<h2 style="color:${LOC[l].c}">${LOC[l].n} ${hq('cat'+l)}</h2>${hb('cat'+l)}<small>${LOC[l].s}. Solo el dueño puede cambiar precios.</small>
+ <table><tr><th>Producto</th><th class="r">Precio</th><th class="r">Stock</th></tr>${P.filter(p=>p.l==l).map(p=>`<tr><td>${p.e} ${esc(p.n)}</td><td class="r"><input type="number" value="${p.p}" onchange="setP(${p.id},this.value)"></td><td class="r">${p.s}</td></tr>`).join('')}</table>`).join('')},
+fac(){
+ const last=[...S].sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).slice(0,14);
+ return `<h3>Anotar facturación ${hq('anot')}</h3>${hb('anot')}<div class="form"><label>Local${locSel('fl')}</label><label>Fecha<input type="date" id="fd" value="${day(0)}"></label><label>Monto<input type="number" id="fm" placeholder="0"></label><label>Concepto<input id="fc" placeholder="Ej: ventas del sábado"></label><button class="pri" onclick="anotar()">Anotar</button></div>
+ ${exBarF()}<h3>Últimos movimientos ${hq('mov')}</h3>${hb('mov')}<table><tr><th>Fecha</th><th>Local</th><th>Cargó</th><th>Detalle</th><th class="r">Monto</th></tr>${last.map(s=>`<tr><td>${s.d.slice(8)}/${s.d.slice(5,7)}</td><td><span class="tag" style="background:${LOC[s.l].c}">${LOC[s.l].n}</span></td><td>${ename(s.e)}</td><td>${esc(s.c)}</td><td class="r">${money(s.t)}</td></tr>`).join('')}</table>`},
+sue(){
+ const pg=e=>PAY.filter(p=>p.e==e.id&&p.d.slice(0,7)==mk()).reduce((a,p)=>a+p.m,0);
+ return `<h3>Sueldos del mes ${hq('sueldos')}</h3>${hb('sueldos')}<table><tr><th>Empleado</th><th>Local</th><th class="r">Sueldo</th><th class="r">Pagado</th><th class="r">Pendiente</th></tr>${EMP.map(e=>`<tr><td>${e.n}</td><td><span class="tag" style="background:${LOC[e.l].c}">${LOC[e.l].n}</span></td><td class="r">${money(e.base)}</td><td class="r">${money(pg(e))}</td><td class="r"><b>${money(Math.max(0,e.base-pg(e)))}</b></td></tr>`).join('')}</table>
+ ${exBarS()}<h3>Registrar pago ${hq('pago')}</h3>${hb('pago')}<div class="form"><label>Empleado<select id="pe">${EMP.map(e=>`<option value="${e.id}">${e.n}</option>`).join('')}</select></label><label>Monto<input type="number" id="pm" placeholder="0"></label><label>Nota<input id="pn" placeholder="Sueldo, adelanto, extras"></label><button class="pri" onclick="pagar()">Registrar</button></div>
+ <h3>Historial ${hq('hist')}</h3>${hb('hist')}<table>${[...PAY].reverse().slice(0,8).map(p=>`<tr><td>${p.d.slice(8)}/${p.d.slice(5,7)}</td><td>${ename(p.e)}</td><td>${esc(p.n)}</td><td class="r">${money(p.m)}</td></tr>`).join('')}</table>`},
+ven(){
+ const l=U.e.l,t=cart.reduce((a,c)=>a+c.q*P.find(p=>p.id==c.id).p,0);
+ return `<div class="pos"><div><h3>Catálogo de ${LOC[l].n} ${hq('catv')}</h3>${hb('catv')}<p class="m">Tocá un producto para sumarlo a la venta.</p><div class="grid">${P.filter(p=>p.l==l).map(p=>`<button class="prod" ${p.s<1?'disabled':''} onclick="add(${p.id})"><span class="e">${p.e}</span><b>${esc(p.n)}</b><span>${money(p.p)}</span><small>Stock: ${p.s}</small></button>`).join('')}</div></div>
+ <div class="cart"><h3>Venta actual ${hq('venta')}</h3>${hb('venta')}${cart.length?cart.map(c=>{const p=P.find(x=>x.id==c.id);return `<div class="ln"><span>${p.e} ${esc(p.n)}</span><span class="q"><button onclick="cq(${c.id},-1)">−</button> ${c.q} <button onclick="cq(${c.id},1)">+</button></span></div>`}).join(''):'<p class="m">Todavía no sumaste productos.</p>'}
+ <hr style="border:0;border-top:1px solid var(--line)"><div class="ln"><b>Total</b><b>${money(t)}</b></div>
+ <select id="pay" style="width:100%;margin:8px 0"><option>Efectivo</option><option>Débito</option><option>Crédito</option><option>Transferencia</option></select>
+ <button class="pri" style="width:100%" ${cart.length?'':'disabled'} onclick="cobrar()">Cobrar y registrar</button></div></div>`},
+pro(){const l=U.e.l;return `<h3>Cargar producto nuevo ${hq('nuevo')}</h3>${hb('nuevo')}<div class="form"><label>Nombre<input id="nn"></label><label>Precio<input type="number" id="np"></label><label>Stock inicial<input type="number" id="ns" value="1"></label><button class="pri" onclick="nuevo()">Agregar</button></div>
+ <h3>Stock de ${LOC[l].n} ${hq('stock')}</h3>${hb('stock')}<small>Podés sumar mercadería que llega. Los precios existentes los cambia el dueño.</small>
+ <table><tr><th>Producto</th><th class="r">Precio</th><th class="r">Stock</th><th></th></tr>${P.filter(p=>p.l==l).map(p=>`<tr><td>${p.e} ${esc(p.n)}</td><td class="r">${money(p.p)}</td><td class="r">${p.s}</td><td class="r"><button class="chip" onclick="stk(${p.id},1)">+1</button> <button class="chip" onclick="stk(${p.id},5)">+5</button></td></tr>`).join('')}</table>`},
+ped(){const l=U.e.l,E=['Pendiente','Listo para retirar','Entregado'];return `<h3>Anotar pedido ${hq('anotp')}</h3>${hb('anotp')}<div class="form"><label>Cliente<input id="oc"></label><label>Detalle<input id="od" placeholder="Producto, talle, color"></label><label>Seña<input type="number" id="os" value="0"></label><button class="pri" onclick="pedido()">Anotar</button></div>
+ <table><tr><th>Cliente</th><th>Detalle</th><th class="r">Seña</th><th>Estado</th></tr>${O.filter(o=>o.l==l).map(o=>`<tr><td>${esc(o.c)}</td><td>${esc(o.d)}</td><td class="r">${money(o.sena)}</td><td><button class="chip" onclick="O.find(x=>x.id==${o.id}).st=(${o.st}+1)%3;R()">${E[o.st]}</button></td></tr>`).join('')}</table>`},
+mis(){const v=S.filter(x=>x.e==U.e.id&&isH(x));return `<h3>Mis ventas de hoy ${hq('mis')}</h3>${hb('mis')}<div class="kpis"><div class="kpi"><small>Tus ventas de hoy</small><b>${v.length}</b></div><div class="kpi"><small>Total vendido hoy</small><b>${money(v.reduce((a,x)=>a+x.t,0))}</b></div></div>
+ <table><tr><th>Detalle</th><th class="r">Monto</th></tr>${v.map(x=>`<tr><td>${esc(x.c)}</td><td class="r">${money(x.t)}</td></tr>`).join('')}</table><small>No ves la facturación del local ni los sueldos: eso lo ve solo el dueño.</small>`}
+};
+function setP(id,v){P.find(p=>p.id==id).p=+v||0;flash('Precio actualizado')}
+function anotar(){const t=+$('#fm').value,d=$('#fd').value;if(!t||!d)return flash('Completá fecha y monto');S.push({id:++SID,l:$('#fl').value,e:0,d,t,c:$('#fc').value||'Facturación anotada'});flash('Facturación anotada');R()}
+function pagar(){const m=+$('#pm').value;if(!m)return flash('Ingresá el monto');PAY.push({id:++SID,e:+$('#pe').value,d:day(0),m,n:$('#pn').value||'Sueldo'});flash('Pago registrado');R()}
+function add(id){const c=cart.find(x=>x.id==id),p=P.find(x=>x.id==id);if((c?c.q:0)>=p.s)return flash('No hay más stock');c?c.q++:cart.push({id,q:1});R()}
+function cq(id,d){const c=cart.find(x=>x.id==id);c.q+=d;if(c.q<1)cart=cart.filter(x=>x!==c);else if(c.q>P.find(x=>x.id==id).s)c.q--;R()}
+function cobrar(){const t=cart.reduce((a,c)=>a+c.q*P.find(p=>p.id==c.id).p,0),pay=$('#pay').value;cart.forEach(c=>P.find(x=>x.id==c.id).s-=c.q);S.push({id:++SID,l:U.e.l,e:U.e.id,d:day(0),t,c:'Venta · '+pay});cart=[];flash('Venta registrada');R()}
+function nuevo(){const n=$('#nn').value.trim(),p=+$('#np').value;if(!n||!p)return flash('Completá nombre y precio');P.push({id:++SID,l:U.e.l,e:'🏷️',n,p,s:+$('#ns').value||0});flash('Producto agregado');R()}
+function stk(id,n){P.find(p=>p.id==id).s+=n;R()}
+function pedido(){const c=$('#oc').value.trim(),d=$('#od').value.trim();if(!c||!d)return flash('Completá cliente y detalle');O.push({id:++SID,l:U.e.l,c,d,sena:+$('#os').value||0,st:0});flash('Pedido anotado');R()}
+let fp='m',fl='all';
+const FP={h:['Hoy',isH],s:['Últimos 7 días',isS],m:['Este mes',isM],t:['Todo el historial',()=>true]};
+const fecha=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+const sm=a=>a.reduce((t,x)=>t+x.t,0);
+const pgm=e=>PAY.filter(p=>p.e==e.id&&p.d.slice(0,7)==mk()).reduce((a,p)=>a+p.m,0);
+const mesN=()=>MES[new Date().getMonth()]+' '+new Date().getFullYear();
+const facL=()=>fl=='all'?['m','u']:[fl];
+function facData(){const L=facL();return S.filter(x=>L.includes(x.l)&&FP[fp][1](x)).sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id)}
+const exBarF=()=>`<h3>Exportar facturación ${hq('expf')}</h3>${hb('expf')}<div class="form"><label>Período<select onchange="fp=this.value">${Object.entries(FP).map(([k,v])=>`<option value="${k}" ${fp==k?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>Local<select onchange="fl=this.value"><option value="all" ${fl=='all'?'selected':''}>Los 2 locales</option>${['m','u'].map(l=>`<option value="${l}" ${fl==l?'selected':''}>${LOC[l].n}</option>`).join('')}</select></label><button class="pri" onclick="printFac()">Imprimir / PDF</button><button class="pri alt" onclick="xlsFac()">Descargar Excel</button></div>`;
+const exBarS=()=>`<h3>Exportar sueldos ${hq('exps')}</h3>${hb('exps')}<div class="form"><button class="pri" onclick="printSue()">Imprimir / PDF</button><button class="pri alt" onclick="xlsSue()">Descargar Excel</button></div>`;
+function dl(n,rows){const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=n;document.body.appendChild(a);a.click();a.remove();flash('Archivo descargado')}
+function rep(h){$('#rep').innerHTML=h;window.print()}
+function printFac(){const D=facData(),L=facL();
+ rep(`<h1>Reporte de facturación</h1><p>${FP[fp][0]} · ${fl=='all'?'Los 2 locales':LOC[fl].n} · Emitido el ${fecha(day(0))}</p><table><thead><tr><th>Fecha</th><th>Local</th><th>Cargó</th><th>Detalle</th><th class="r">Monto</th></tr></thead><tbody>${D.map(x=>`<tr><td>${fecha(x.d)}</td><td>${LOC[x.l].n}</td><td>${ename(x.e)}</td><td>${esc(x.c)}</td><td class="r">${money(x.t)}</td></tr>`).join('')}</tbody><tfoot>${L.length>1?L.map(l=>`<tr><td colspan="4">Total ${LOC[l].n}</td><td class="r">${money(sm(D.filter(x=>x.l==l)))}</td></tr>`).join(''):''}<tr><td colspan="4">Total general</td><td class="r">${money(sm(D))}</td></tr></tfoot></table>`)}
+function xlsFac(){const D=facData(),L=facL();dl('facturacion.csv',[['Fecha','Local','Cargó','Detalle','Monto'],...D.map(x=>[fecha(x.d),LOC[x.l].n,ename(x.e),x.c,x.t]),[],...(L.length>1?L.map(l=>['Total '+LOC[l].n,'','','',sm(D.filter(x=>x.l==l))]):[]),['Total general','','','',sm(D)]])}
+function printSue(){const pm=PAY.filter(p=>p.d.slice(0,7)==mk()),pend=e=>Math.max(0,e.base-pgm(e));
+ rep(`<h1>Reporte de sueldos</h1><p>${mesN()} · Emitido el ${fecha(day(0))}</p><table><thead><tr><th>Empleado</th><th>Local</th><th class="r">Sueldo</th><th class="r">Pagado</th><th class="r">Pendiente</th></tr></thead><tbody>${EMP.map(e=>`<tr><td>${e.n}</td><td>${LOC[e.l].n}</td><td class="r">${money(e.base)}</td><td class="r">${money(pgm(e))}</td><td class="r">${money(pend(e))}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="2">Total</td><td class="r">${money(EMP.reduce((a,e)=>a+e.base,0))}</td><td class="r">${money(EMP.reduce((a,e)=>a+pgm(e),0))}</td><td class="r">${money(EMP.reduce((a,e)=>a+pend(e),0))}</td></tr></tfoot></table><h3>Pagos del mes</h3><table><thead><tr><th>Fecha</th><th>Empleado</th><th>Nota</th><th class="r">Monto</th></tr></thead><tbody>${pm.map(p=>`<tr><td>${fecha(p.d)}</td><td>${ename(p.e)}</td><td>${esc(p.n)}</td><td class="r">${money(p.m)}</td></tr>`).join('')}</tbody></table>`)}
+function xlsSue(){const pm=PAY.filter(p=>p.d.slice(0,7)==mk()),pend=e=>Math.max(0,e.base-pgm(e));dl('sueldos.csv',[['Sueldos '+mesN()],['Empleado','Local','Sueldo','Pagado','Pendiente'],...EMP.map(e=>[e.n,LOC[e.l].n,e.base,pgm(e),pend(e)]),['Total','',EMP.reduce((a,e)=>a+e.base,0),EMP.reduce((a,e)=>a+pgm(e),0),EMP.reduce((a,e)=>a+pend(e),0)],[],['Pagos del mes'],['Fecha','Empleado','Nota','Monto'],...pm.map(p=>[fecha(p.d),ename(p.e),p.n,p.m])])}
+R();
+</script></body></html>
